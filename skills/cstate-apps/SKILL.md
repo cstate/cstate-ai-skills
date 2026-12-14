@@ -64,18 +64,18 @@ Address rules:
 
 ## Agent asks on the phone
 
-Send the ask with `cstate ask` (see `cstate-ask-approval`). Two limits change how you do this.
+Send the ask with `cstate ask` (see `cstate-ask-approval`). Know these limits.
 
-**The apps show only the title, the agent name and the device name.** They do not show `--detail`, and they cannot add a note.
+**The apps show the title, the agent name, the device name and `--detail`, all in full.** They cannot add a note.
 
-- Put the whole action in the title: command, target and environment.
-- If the person needs the detail, they can run `cstate asks --json`.
+- Put the action, target and environment in the title. Put the exact command or the longer text in `--detail`.
+- An older app build does not show `--detail`. If the person does not see it, they update the app or run `cstate asks --json`.
 
 **The apps do not alert the person while closed.** The iPhone app creates the alert when it reads the server, which happens while it is open. The Mac app posts no alerts.
 
 - When you send an ask, tell the user: "Open cState and go to Inbox."
 
-To answer on iPhone: **Inbox**, then **Approve** or **Deny**. On Mac: **Inbox** in the sidebar. An iPhone alert also has **Approve** and **Deny** actions. Only asks from the selected connection show.
+To answer on iPhone: **Inbox**, then **Approve** or **Deny**. On Mac: **Inbox** in the sidebar. An iPhone alert has a **Deny** action. It also has **Approve** when the title is up to 100 characters on one line and the ask has no `--detail`. A push alert from a cState account has **Deny** only. Only asks from the selected connection show.
 
 ## Pages and on call
 

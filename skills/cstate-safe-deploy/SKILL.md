@@ -32,7 +32,7 @@ Use the deploy command that the project documents (README, Makefile, CI configur
 
 2. State the rollback before you start. Write the exact step that returns to the current version: the previous release id or commit, and the command or pipeline action. Check for changes that a rollback does not undo, such as a database migration, a deleted column or a changed queue format. If there is no safe rollback, say so plainly.
 
-3. Ask for approval. A deploy to production, a migration, and a change to infrastructure, DNS or secrets are risky steps. Follow the `cstate-ask-approval` skill. The apps show only the title, so name what is deployed and where in it, and show the command and rollback step in the chat:
+3. Ask for approval. A deploy to production, a migration, and a change to infrastructure, DNS or secrets are risky steps. Follow the `cstate-ask-approval` skill. Name what is deployed and where in the title. Put the command and rollback step in `--detail`, and show them in the chat:
 
    ```sh
    cstate ask "Deploy api 4f2c1a to production" --detail "Command: <deploy command>. Changes: 3 commits, 1 migration (adds a nullable column). Rollback: redeploy release 8e91b0; the migration is backward compatible." --agent "Claude Code" --wait

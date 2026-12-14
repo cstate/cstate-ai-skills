@@ -58,7 +58,7 @@ A script or agent asks, a human answers in the cState app, through the server AP
 cstate ask "git push origin main (3 commits)" --detail "Release notes are in CHANGELOG.md" --agent "Claude Code" --wait
 ```
 
-- Title: up to 200 characters. `--detail`: up to 4000. **The cState apps show only the title, agent and device**, so put the command or the action and target in the title.
+- Title: up to 200 characters. `--detail`: up to 4000. The cState apps show both in full. Put the action and target in the title; alerts show the title.
 - The apps alert for a new ask only while they run, so also tell the user in the chat that an ask waits, with its title.
 - Put the title before `--wait`, or give `--wait` a number. Default wait is 600 seconds.
 - Without `--wait` the command prints the ask id and exits 0. **That exit 0 is not an approval.**

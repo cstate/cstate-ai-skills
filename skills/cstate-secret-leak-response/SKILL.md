@@ -21,7 +21,7 @@ Needs the cState CLI v7: `npm install -g github:cstate/cstate-cli#v7`. See the `
 
 2. Find the scope with read-only steps. Which service issued the secret, what it can reach, and where the same value is used: search the repository, the deploy configuration and the CI settings for the variable name. List every place.
 
-3. Revoke and rotate. This breaks every system that still uses the old value, so a human decides the order. Propose a plan: create the new secret, update each place from step 2, then revoke the old one; or revoke first when misuse is likely. Use the `cstate-ask-approval` skill before any step you run yourself, with the exact command in the title, because the apps show only the title. Without an approval, give the user the steps and wait.
+3. Revoke and rotate. This breaks every system that still uses the old value, so a human decides the order. Propose a plan: create the new secret, update each place from step 2, then revoke the old one; or revoke first when misuse is likely. Use the `cstate-ask-approval` skill before any step you run yourself, with the action and target in the title and the exact command in `--detail`. Put no secret value in either. Without an approval, give the user the steps and wait.
 
 4. Confirm the old secret is dead. Ask the user to confirm in the provider's console, or make one harmless read-only request with the old value only if the user tells you to.
 
