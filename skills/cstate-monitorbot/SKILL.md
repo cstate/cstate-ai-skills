@@ -21,6 +21,12 @@ node bin/monitorbot.mjs help
 
 If the version is older, or `bin/monitorbot.mjs` is missing, the checkout does not hold these features. Stop and tell the user. Do not invent commands.
 
+```sh
+grep -q closeDryRunPages response/oncall.js && echo current || echo old
+```
+
+If it prints `old`, the checkout has four known faults. Read "Older checkouts" in [references/troubleshooting.md](references/troubleshooting.md) first and ask the user to update.
+
 Requirements: Node.js 20 or later (24 recommended, 22 supported), the system `ping` tool for ping checks, Git for the `git` publisher.
 
 If this skill and the source disagree, trust the source: `api/openapi.json`, `monitoring/catalog.js`, `config/`, `api/server.js`.
@@ -28,8 +34,8 @@ If this skill and the source disagree, trust the source: `api/openapi.json`, `mo
 ## Safety rules
 
 1. **Keep dry run on until the user approves going live.** Live mode publishes public pages and sends notifications to people.
-2. **Write `TESTMODE=true` or `TESTMODE=false`, nothing else.** Only `1`, `true`, `yes` and `on` keep dry run on. `0`, `no` or a typo turns live mode on.
-3. **Confirm the mode on the running server** with `GET /v1/status` (field `dryRun`). `doctor` can report dry run for a live server.
+2. **Write `TESTMODE=true` or `TESTMODE=false`, nothing else.** Only `false` turns live mode on. An older checkout also goes live on `0`, `no` or a typo.
+3. **Confirm the mode on the running server** with `GET /v1/status` (field `dryRun`). `doctor` reads the settings on disk, not the running process.
 4. **Keep tokens, passwords and webhook URLs out of Git, monitor files, records and server skills.** Git history is permanent, records are public, and every signed-in client can read skills. Use `.env` (mode 0600), a secret store, or the `tokenEnv` and `passwordEnv` keys.
 5. **Do not print secrets.** Do not echo `.env`, tokens or heartbeat URLs into chat or logs.
 6. **Treat heartbeat URLs as passwords.** The URL alone can mark a failed job as healthy.
@@ -37,9 +43,8 @@ If this skill and the source disagree, trust the source: `api/openapi.json`, `mo
 8. **Give each client the smallest role.** Give an AI agent the `agent` role. It can ask and page, and it cannot approve.
 9. **An ask is approved only when its state is `approved`.** `pending`, `denied` and `expired` all mean no.
 10. **Do not page real people to test.** Dry run records the notification and sends nothing.
-11. **Set an `events` list on every outbound webhook.** A dead receiver without one can fill the queue, and a full queue stops failed checks from being recorded or paged.
-12. **Run one process per state directory, and back the directory up.** Do not edit state files while the server runs.
-13. **Ask the user first** before you go live, publish a record, page, message subscribers, or apply an import or migration.
+11. **Run one process per state directory, and back the directory up.** Do not edit state files while the server runs.
+12. **Ask the user first** before you go live, publish a record, page, message subscribers, or apply an import or migration.
 
 ## Workflow
 
@@ -54,7 +59,7 @@ If this skill and the source disagree, trust the source: `api/openapi.json`, `mo
 4. **Run each check in dry run** (`POST /v1/monitors/{id}/run`) and read the result. A disabled monitor is skipped: `enable` it first.
 5. **Choose the publisher** and confirm its output path with `POST /v1/records/preview`.
 6. **Set up on-call** if a failed check must reach a person.
-7. **Go live** after the user agrees. Resolve open pages first. Set `TESTMODE=false`, restart, check `dryRun: false`, watch the first runs.
+7. **Go live** after the user agrees. Set `TESTMODE=false`, restart, check `dryRun: false`, watch the first runs.
 8. **Add integrations** one at a time.
 
 The Hugo build is separate. MonitorBot writes source files. Your host or CI must rebuild the site.

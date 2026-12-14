@@ -41,7 +41,7 @@ The console is at `http://localhost:8081/dashboard`. Keep the operator directory
 
 - Checks: `node`, `configuration`, `environment` (a `.env` file in the directory), `apiToken` (`MONITORBOT_API_TOKEN` of 32 or more characters), `publishing`, and `slackWebhook` when set.
 - With `MONITORBOT_API_TOKENS` only, `apiToken` fails. Without a `.env` file (Docker, systemd), `environment` fails.
-- Its `dryRun` field only tests `TESTMODE !== 'false'`. It is wrong for `TESTMODE=0` and for `testMode:false` in the JSON file. Use `GET /v1/status`.
+- Its `dryRun` field comes from the files in the directory and the shell environment, not from the running process. Use `GET /v1/status` for the running server.
 
 ## Run methods
 
@@ -64,7 +64,7 @@ The server loads `.env` from its working directory.
 
 | Key | Env override | Default |
 | --- | --- | --- |
-| `testMode` | `TESTMODE` | `true` |
+| `testMode` | `TESTMODE` | `true`. Only `false` turns it off. |
 | `runningMethod` | `RUNNING_METHOD` | `cron` |
 | `checkInterval` (ms) | `CHECK_INTERVAL` | `30000` with a JSON file, `5000` with `config.js` |
 | `deployment.method` | `DEPLOYMENT_METHOD` | `local`. A `deployment` object in the JSON file wins over the variable. |
@@ -126,7 +126,7 @@ MonitorBot writes only `content/{issues,experiments,release-notes,changelog,road
 | Checks and API runs | run |
 | Records and incidents | returned with `dryRun:true`, not stored, not published |
 | Outbound webhooks, Slack alerts, subscriber and on-call messages | not sent |
-| On-call pages and asks | stored, nobody is notified |
+| On-call pages and asks | stored, nobody is notified. Open pages close on the first live start |
 | Server skill writes | **saved** |
 | Migration apply | refused |
 | Maintenance automation | does not advance |
@@ -135,7 +135,7 @@ MonitorBot writes only `content/{issues,experiments,release-notes,changelog,road
 
 1. Test every monitor in dry run.
 2. Set the publisher variables. Preview a record path.
-3. Fix failing monitors, then resolve every open on-call page (`GET /v1/oncall`, then `POST /v1/oncall/pages/{id}/resolve`). A page opened in dry run blocks a new page for the same monitor, so a real outage pages nobody.
+3. Fix failing monitors. Pages opened in dry run close at go-live, and a check that still fails then pages a real person.
 4. Get the user's approval.
 5. Set `TESTMODE=false` exactly. Restart.
 6. Check `GET /v1/status` shows `"dryRun": false`.

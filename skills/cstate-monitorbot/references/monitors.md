@@ -65,7 +65,7 @@ There are no database, disk or memory checks. Files with those names in `monitor
 
 The expiry threshold is global: `sslMonitor.expirationThresholdDays` (14). A connection error makes a `disrupted` incident. A certificate near expiry makes a `notice`.
 
-In a JSON file, if you add an `sslMonitor` object, include `expirationThresholdDays`. Without it every SSL check reports failure.
+In a JSON file, an `sslMonitor` object replaces the built-in one. Without `expirationThresholdDays`, the threshold is 14.
 
 ### Legacy groups
 

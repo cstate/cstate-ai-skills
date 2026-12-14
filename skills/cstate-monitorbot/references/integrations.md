@@ -50,12 +50,9 @@ Set it as `MONITORBOT_OUTBOUND_HOOKS`.
 - `kind`: omit or `webhook` (signed with the same HMAC headers as above), `slack`, `discord`, `teams`, `google-chat` (the URL is the secret), `x` (`tokenEnv`, `events:["record.published"]`).
 - HTTPS only, no credentials in the URL. Nothing is queued in dry run.
 
-**Always set `events`.** A target without it (except Slack) gets every event, including one for each run. A non-Slack event is tried 5 times and then stays in the queue. At 1000 queued events:
+**Set `events`.** A target without it (except Slack) gets every event, including one for each run. Keep `monitor.run.completed` out unless you need it.
 
-- failed checks are not stored and nobody is paged
-- record writes return 503 `Outbound event queue is full.`
-
-Recovery is in troubleshooting.md. Keep `monitor.run.completed` out unless you need it.
+A non-Slack event is tried 5 times and then stays in the queue. The queue holds 1000 events. When it is full, the oldest event of the target with the longest backlog is dropped, and the log says so once. Checks, paging and publishing continue. See "Full queue" in troubleshooting.md.
 
 ## Slack alerts
 
