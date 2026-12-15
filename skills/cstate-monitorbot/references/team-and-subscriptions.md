@@ -69,7 +69,7 @@ Admin requests (control scope):
 | `POST /v1/subscribers/import` | `{csv}` with header `email,status,components,events,recordTypes`, or `{subscribers}`. Up to 10000. Sends nothing. |
 | `GET /v1/subscribers/export`, `GET /v1/subscribers/deliveries` | export, delivery state |
 
-Add or activate a person only with real consent. Limits: 10000 subscribers, 10000 queued messages, 5 attempts.
+Add or activate a person only with real consent. Limits: 10000 subscribers, 10000 queued messages, 5 attempts. A message that fails 5 times stays `failed` for 7 days, then MonitorBot removes it. When the queue is full, publishing never fails: the oldest failed messages are dropped first, then the oldest queued ones, with one log line a minute (`The subscriber delivery queue is full`). A signup then drops failed messages only. If just queued ones remain, it returns 503. Tell the user that dropped notices are not sent again.
 
 ## Migrations (history from another system)
 

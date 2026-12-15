@@ -8,6 +8,7 @@ Start with `GET /v1/status`, the server log and `doctor`. Back up the state dire
 | It published when you expected dry run | `TESTMODE` is `false`, or it is unset and the JSON file has `testMode:false`. Set `TESTMODE=true` and restart. Tell the user what was published. |
 | `doctor` fails `apiToken` or `environment` | Expected with `MONITORBOT_API_TOKENS` only, or without a `.env` file. |
 | The log says `The outbound queue is full` | One receiver keeps failing. See "Full queue". |
+| The log says `The subscriber delivery queue is full` | Email or push delivery keeps failing. Fix the transport (`MONITORBOT_SMTP_URL`, push keys), then read `GET /v1/subscribers/deliveries`. Dropped notices are not sent again. |
 | 409 `A previous deployment is unfinished.` | See "Unfinished deployment". |
 | 412 on update or resolve | Read the record again and send its revision in `If-Match`. |
 | A write returns `replayed` or `dryRun: true` after going live | The idempotency key was used before. Use a new key for a new write. |
@@ -45,7 +46,7 @@ The publisher failed after the server saved the intent. All other record writes 
 
 ## Older checkouts
 
-A checkout has these faults if `grep -q closeDryRunPages response/oncall.js` fails. The last row also applies if `grep -q site.expirationThresholdDays monitors/sslMonitor.js` fails. Ask the user to update it (`git pull`, `npm ci`, restart).
+A checkout has these faults if `grep -q closeDryRunPages response/oncall.js` fails. The SSL row also applies if `grep -q site.expirationThresholdDays monitors/sslMonitor.js` fails, and the subscriber row if `grep -q failedAt response/subscribers.js` fails. Ask the user to update it (`git pull`, `npm ci`, restart).
 
 After the update, only `TESTMODE=false` is live. A server that ran live with `0`, `no` or `off` returns to dry run and stops publishing and paging: set `TESTMODE=false` and check `GET /v1/status`.
 
@@ -55,4 +56,5 @@ After the update, only `TESTMODE=false` is live. A server that ran live with `0`
 | A dead outbound webhook fills the queue. Failed checks are then not stored or paged, and writes return 503 `Outbound event queue is full.` | Set `events` on every target. To recover: fix or remove the target, then, with the user's consent, stop the server, back up, and remove its items from `events` in `api-state.json`. |
 | A page opened in dry run blocks the real page. | Resolve every open page before go-live. |
 | A JSON `sslMonitor` block without `expirationThresholdDays` fails every SSL check. | Add `14`. |
+| Failed subscriber messages are never removed. At 10000 queued, publishing returns 503 `Subscriber delivery queue is full.` | Fix the mail or push transport. To recover, with the user's consent: stop the server, back up, and remove the items with `status: "failed"` from `subscriberMessages` in `api-state.json`. |
 | The `expirationThresholdDays` of one SSL monitor, for example from the console, is ignored. Only the global value counts. | Set the global `sslMonitor.expirationThresholdDays`. |
