@@ -37,7 +37,7 @@ curl -s -H "Authorization: Bearer $MONITORBOT_API_TOKEN" -H 'Content-Type: appli
   -H 'Idempotency-Key: api-errors-2' -H 'If-Match: "1"' -d '{}' $API/v1/incidents/api-errors/resolve
 ```
 
-- Every write needs `Idempotency-Key` (1 to 100 characters, letters, digits, `_`, `-`). Keys are remembered 24 hours.
+- Every write needs `Idempotency-Key` (1 to 100 characters, letters, digits, `_`, `-`). Keys are remembered 24 hours, up to 10000 keys. When the store is full, the oldest keys are dropped and a write never fails for that. A retry with a dropped key counts as a new request.
 - `PATCH` and resolve need `If-Match: "<revision>"`. A stale value returns 412. `GET` one record returns it as `ETag`.
 - 409 means a duplicate id, a reused key with other content, or an unfinished deployment.
 - **Retry an uncertain write with the same key, body and token.** Until a failed deployment succeeds, other record writes are refused.

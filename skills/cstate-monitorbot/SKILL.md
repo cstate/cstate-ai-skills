@@ -22,7 +22,7 @@ node bin/monitorbot.mjs help
 If the version is older, or `bin/monitorbot.mjs` is missing, the checkout does not hold these features. Stop and tell the user. Do not invent commands.
 
 ```sh
-grep -q closeDryRunPages response/oncall.js && grep -q site.expirationThresholdDays monitors/sslMonitor.js && grep -q failedAt response/subscribers.js && echo current || echo old
+grep -q closeDryRunPages response/oncall.js && grep -q site.expirationThresholdDays monitors/sslMonitor.js && grep -q failedAt response/subscribers.js && grep -q makeDeliveryRoom api/store.js && echo current || echo old
 ```
 
 If it prints `old`, the checkout has known faults. Read "Older checkouts" in [references/troubleshooting.md](references/troubleshooting.md) first and ask the user to update.
