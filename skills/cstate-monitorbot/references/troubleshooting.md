@@ -45,7 +45,7 @@ The publisher failed after the server saved the intent. All other record writes 
 
 ## Older checkouts
 
-A checkout has these faults if `grep -q closeDryRunPages response/oncall.js` fails. Ask the user to update it (`git pull`, `npm ci`, restart).
+A checkout has these faults if `grep -q closeDryRunPages response/oncall.js` fails. The last row also applies if `grep -q site.expirationThresholdDays monitors/sslMonitor.js` fails. Ask the user to update it (`git pull`, `npm ci`, restart).
 
 After the update, only `TESTMODE=false` is live. A server that ran live with `0`, `no` or `off` returns to dry run and stops publishing and paging: set `TESTMODE=false` and check `GET /v1/status`.
 
@@ -55,3 +55,4 @@ After the update, only `TESTMODE=false` is live. A server that ran live with `0`
 | A dead outbound webhook fills the queue. Failed checks are then not stored or paged, and writes return 503 `Outbound event queue is full.` | Set `events` on every target. To recover: fix or remove the target, then, with the user's consent, stop the server, back up, and remove its items from `events` in `api-state.json`. |
 | A page opened in dry run blocks the real page. | Resolve every open page before go-live. |
 | A JSON `sslMonitor` block without `expirationThresholdDays` fails every SSL check. | Add `14`. |
+| The `expirationThresholdDays` of one SSL monitor, for example from the console, is ignored. Only the global value counts. | Set the global `sslMonitor.expirationThresholdDays`. |

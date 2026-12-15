@@ -22,10 +22,10 @@ node bin/monitorbot.mjs help
 If the version is older, or `bin/monitorbot.mjs` is missing, the checkout does not hold these features. Stop and tell the user. Do not invent commands.
 
 ```sh
-grep -q closeDryRunPages response/oncall.js && echo current || echo old
+grep -q closeDryRunPages response/oncall.js && grep -q site.expirationThresholdDays monitors/sslMonitor.js && echo current || echo old
 ```
 
-If it prints `old`, the checkout has four known faults. Read "Older checkouts" in [references/troubleshooting.md](references/troubleshooting.md) first and ask the user to update.
+If it prints `old`, the checkout has known faults. Read "Older checkouts" in [references/troubleshooting.md](references/troubleshooting.md) first and ask the user to update.
 
 Requirements: Node.js 20 or later (24 recommended, 22 supported), the system `ping` tool for ping checks, Git for the `git` publisher.
 
